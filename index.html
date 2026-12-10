@@ -42,7 +42,7 @@ button{font:inherit;cursor:pointer}
 .ck{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--mut)}.ck input{width:auto}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tools .scan{padding:10px 12px}
 #rv{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px;font-size:.9rem}#rv h3{margin:10px 0 4px;font-size:1rem}
-@media print{.box,.tools,#s,.sum,#list,.al{display:none!important}}
+@media print{.box,.tools,#s,.sum,#list,.al,#rv button,#rv .dt{display:none!important}}
 </style>
 </head>
 <body>
@@ -117,7 +117,7 @@ document.getElementById('bv').onclick=function(){var b=this,v=items.filter(funct
 document.getElementById('im').onclick=function(){document.getElementById('imf').click()};
 document.getElementById('imf').onchange=function(e){var f=e.target.files[0];e.target.value='';if(!f)return;var fr=new FileReader();fr.onload=function(){var n=0;String(fr.result).split(/\r?\n/).forEach(function(l,i){var p=l.trim().split(/[;,\t]/),c=(p.shift()||'').replace(/"/g,'').trim(),nm=p.join(', ').replace(/"/g,'').trim();if(!c||!nm||(i==0&&/^c[oó]d/i.test(c)))return;cat[c]=nm;n++});saveCat();say('Catálogo importado: '+n+' productos.')};fr.readAsText(f)};
 document.getElementById('ex').onclick=async function(){try{var d=await window.claude.use('downloads');if(!d)return say('La descarga no está disponible aquí.');var q=function(s){return '"'+String(s).replace(/"/g,'""')+'"'};var rows=['Producto;Cantidad;Vence;Dias;Codigo'].concat(items.slice().sort(function(a,b){return a.d<b.d?-1:1}).map(function(i){return [q(i.n),i.q,fmt(i.d),days(i.d),q(i.c||'')].join(';')}));await d.save({filename:'vencimientos.csv',data:'\ufeff'+rows.join('\r\n')})}catch(x){say('No se pudo guardar el archivo.')}};
-document.getElementById('rep').onclick=function(){var r=document.getElementById('rv');if(!r.hidden){r.hidden=true;return}var L=items.map(function(i){return{i:i,n:days(i.d)}}).sort(function(a,b){return a.n-b.n});function li(a){return a.length?'<ul>'+a.map(function(x){return '<li>'+esc(x.i.n)+' ×'+x.i.q+' — '+fmt(x.i.d)+' ('+txt(x.n)+')</li>'}).join('')+'</ul>':'<p>Ninguno.</p>'}r.innerHTML='<h3>Reporte del '+new Date().toLocaleDateString('es')+'</h3><h3>🔴 Retirar (vencidos)</h3>'+li(L.filter(function(x){return x.n<0}))+'<h3>🟠 Vencen en 7 días</h3>'+li(L.filter(function(x){return x.n>=0&&x.n<=7}))+'<p class="dt">Para imprimir o guardar: menú Exportar → PDF.</p>';r.hidden=false};
+document.getElementById('rep').onclick=function(){var r=document.getElementById('rv');if(!r.hidden){r.hidden=true;return}var L=items.map(function(i){return{i:i,n:days(i.d)}}).sort(function(a,b){return a.n-b.n});function li(a){return a.length?'<ul>'+a.map(function(x){return '<li>'+esc(x.i.n)+' ×'+x.i.q+' — '+fmt(x.i.d)+' ('+txt(x.n)+')</li>'}).join('')+'</ul>':'<p>Ninguno.</p>'}r.innerHTML='<h3>Reporte del '+new Date().toLocaleDateString('es')+'</h3><h3>🔴 Retirar (vencidos)</h3>'+li(L.filter(function(x){return x.n<0}))+'<h3>🟠 Vencen en 7 días</h3>'+li(L.filter(function(x){return x.n>=0&&x.n<=7}))+'<p class="dt"><button class="scan" onclick="window.print()">🖨️ Imprimir / guardar PDF</button><br>Para imprimir o guardar: menú Exportar → PDF.</p>';r.hidden=false};
 document.getElementById("scan").onclick=async function(){
   var v=document.getElementById("v");document.getElementById("cam").hidden=false;msg("Apunta al código de barras");
   try{
